@@ -1,6 +1,7 @@
 streamlit==1.53.0
 requests
 pypdf
+python-pptx
 plotly==6.5.2
 matplotlib==3.10.8
 openpyxl==3.1.5
@@ -19,6 +20,7 @@ kiwisolver
 
 #python -m streamlit run app.py
 #python -m streamlit run ".\VTT Tool\VTT2.py"
+#python -m streamlit run ".\VTT Tool\ALL_VTT.py"
 #python -m streamlit run ".\ChatbotIA\HorseLuis.py"
 #python -m streamlit run ".\AirCalc\AirCalc.py"
 #python -m streamlit run ".\VTT Tool\ALL_VTT.py"
@@ -26,6 +28,7 @@ kiwisolver
 #python -m streamlit run ".\Guidelines\Horse_GL.py"
 #python -m streamlit run ".\FCF_TDC\FCF_TDC.py"
 #python -m streamlit run ".\FCF_TDC\FCF_CLT.py"
+#python .\Data Analysis\Air_tender\Air_TenderSummary.py
 
 #.venv\Scripts\pip install matplotlib
 
