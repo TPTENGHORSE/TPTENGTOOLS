@@ -32,7 +32,7 @@ PESOS_MAXIMOS = {
      "Container 40 HC NOR": 29580,
     "Trailer 40m3": 12000,
     "Mega Trailer 90m3": 25000,
-    "India 32-ft MXL": 21000
+    "India 32-ft MXL": 18000
 }
 
 # Solo rotaciones permitidas en eje X e Y (altura fija)
