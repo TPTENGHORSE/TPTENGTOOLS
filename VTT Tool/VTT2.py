@@ -665,25 +665,48 @@ with top_section:
             st.session_state['id_select'] = linked_id
             st.session_state['_last_changed_filter'] = 'id_select'
 
-    # POL stays global. POD cascades from POL. ID stays global so it never blocks later POL/POD changes.
+    # POL and POD have bidirectional cascade: when one is selected, the other filters accordingly
     all_pol_options = [all_label] + (df_vtt['POL'].dropna().astype(str).unique().tolist() if 'POL' in df_vtt.columns else [])
     all_pod_options = [all_label] + (df_vtt['POD'].dropna().astype(str).unique().tolist() if 'POD' in df_vtt.columns else [])
     all_id_options = [all_label] + (_sorted_filter_values(df_vtt['ID'].dropna().tolist()) if 'ID' in df_vtt.columns else [])
     shipper_col = df_vtt.columns[10] if len(df_vtt.columns) > 10 else None
-    pol_options = all_pol_options
-    id_options = all_id_options
-
+    
     selected_pol_value = st.session_state.get('pol_select', all_label)
     selected_pod_value = st.session_state.get('pod_select', all_label)
     selected_id_value = st.session_state.get('id_select', all_label)
     selected_shipper_value = st.session_state.get('shipper_select', all_label)
     last_changed_filter = st.session_state.get('_last_changed_filter')
 
-    if selected_pol_value != all_label and 'POL' in df_vtt.columns and 'POD' in df_vtt.columns:
-        pod_scope_df = df_vtt[df_vtt['POL'].astype(str) == str(selected_pol_value)]
-        pod_options = [all_label] + pod_scope_df['POD'].dropna().astype(str).unique().tolist()
-    else:
-        pod_options = all_pod_options
+    # Bidirectional filtering: POL and POD filter each other
+    pol_options = all_pol_options
+    pod_options = all_pod_options
+    
+    if 'POL' in df_vtt.columns and 'POD' in df_vtt.columns:
+        # If POL is selected, filter POD to only show POD that exist with that POL
+        if selected_pol_value != all_label:
+            pol_scope_df = df_vtt[df_vtt['POL'].astype(str) == str(selected_pol_value)]
+            pod_options = [all_label] + pol_scope_df['POD'].dropna().astype(str).unique().tolist()
+        
+        # If POD is selected, filter POL to only show POL that exist with that POD
+        if selected_pod_value != all_label:
+            pod_scope_df = df_vtt[df_vtt['POD'].astype(str) == str(selected_pod_value)]
+            pol_options = [all_label] + pod_scope_df['POL'].dropna().astype(str).unique().tolist()
+        
+        # If both are selected, they should be compatible (this is handled by the validation below)
+        if selected_pol_value != all_label and selected_pod_value != all_label:
+            # Verify the combination exists, if not adjust
+            combination_exists = not df_vtt[
+                (df_vtt['POL'].astype(str) == str(selected_pol_value)) &
+                (df_vtt['POD'].astype(str) == str(selected_pod_value))
+            ].empty
+            if not combination_exists:
+                # If combination doesn't exist, reset POD to all and recalculate
+                st.session_state['pod_select'] = all_label
+                selected_pod_value = all_label
+                pol_scope_df = df_vtt[df_vtt['POL'].astype(str) == str(selected_pol_value)]
+                pod_options = [all_label] + pol_scope_df['POD'].dropna().astype(str).unique().tolist()
+    
+    id_options = all_id_options
 
     if last_changed_filter == 'id_select' and selected_id_value != all_label and 'ID' in df_vtt.columns:
         id_scope_df = df_vtt[df_vtt['ID'].astype(str) == str(selected_id_value)]
